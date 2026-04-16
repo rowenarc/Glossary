@@ -1,21 +1,468 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cyber-Physical Process Glossary</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glossary — Cyber-Physical Process Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --border: #ddddd6;
+      --text: #1c1c1a;
+      --muted: #6b6b65;
+      --accent: #1a4d8f;
+      --accent-light: #e8eef7;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 3rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .wrapper {
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .header {
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-weight: 300;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 300;
+      line-height: 1.6;
+      max-width: 480px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #search {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    #search:focus {
+      border-color: var(--accent);
+    }
+
+    #search::placeholder { color: var(--muted); }
+
+    .expand-all {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .expand-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .expand-btn:hover { opacity: 0.7; }
+
+    .glossary { display: flex; flex-direction: column; gap: 6px; }
+
+    .entry {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .entry.hidden { display: none; }
+
+    .entry:has(.body:not([hidden])) {
+      border-color: var(--accent);
+    }
+
+    .trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--sans);
+    }
+
+    .trigger:hover { background: #f4f4f0; }
+
+    .trigger-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .term-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .term-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .chevron {
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+
+    .entry:has(.body:not([hidden])) .chevron {
+      transform: rotate(180deg);
+    }
+
+    .body {
+      padding: 0 18px 16px 18px;
+      border-top: 1px solid #f0f0ea;
+    }
+
+    .definition {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 300;
+      line-height: 1.65;
+      margin-bottom: 0.5rem;
+      padding-top: 12px;
+    }
+
+    .example {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    .example strong {
+      font-style: normal;
+      font-weight: 500;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .no-results {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 2rem;
+      display: none;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .footer {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 2rem;
+      font-weight: 300;
+    }
+  </style>
 </head>
 <body>
-    <h1>Cyber-Physical Process Glossary</h1>
-    <p>Definitions and explanations of key terms in the field of cyber-physical systems and processes.</p>
-    <dl>
-        <dt>Cyber-Physical System (CPS)</dt>
-        <dd>A system that integrates computational algorithms with physical processes.</dd>
-        <dt>Internet of Things (IoT)</dt>
-        <dd>A network of physical devices connected to the internet, enabling them to collect and exchange data.</dd>
-        <dt>Feedback Loop</dt>
-        <dd>A process in which the output of a system is fed back into the system to regulate its performance.</dd>
-        <!-- Add more terms as needed -->
-    </dl>
+<div class="wrapper">
+
+  <div class="header">
+    <div class="eyebrow">Survey supplement</div>
+    <h1>Glossary of Terms</h1>
+    <p>Key terms used in the Cyber-Physical Process Characteristics survey. Click any term to expand its definition.</p>
+  </div>
+
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <input type="text" id="search" placeholder="Search terms…" oninput="filterGlossary(this.value)" autocomplete="off" />
+  </div>
+
+  <div class="expand-all">
+    <button class="expand-btn" onclick="toggleAll()">Expand all</button>
+  </div>
+
+  <div class="glossary" id="glossary">
+
+    <div class="entry" data-terms="cyber physical system cps">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">CPS</span>
+          <span class="term-name">Cyber-physical system</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">An engineered system in which computational elements monitor and control physical processes, with feedback loops where physical processes affect computations and vice versa. CPSs tightly integrate sensing, computation, and actuation across multiple scales and domains.</p>
+        <p class="example"><strong>e.g.</strong> A smart power grid that continuously monitors load and automatically reroutes electricity; an autonomous vehicle that senses its surroundings and steers accordingly.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="cyber physical process cpp">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">CPP</span>
+          <span class="term-name">Cyber-physical process</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">A repeatable execution of activities in which discrete computational logic interacts with continuous physical dynamics through sensing and actuation, producing observable time-dependent behavior. A CPP is a bounded, describable unit within a larger CPS.</p>
+        <p class="example"><strong>e.g.</strong> The closed-loop control cycle of an insulin pump adjusting dosage based on continuous glucose readings.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="computational component cyber digital software">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">Cyber</span>
+          <span class="term-name">Computational (cyber) component</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">The digital or software element of a cyber-physical process that processes sensor data, executes control logic, and issues commands to actuators. This includes embedded controllers, PLCs, algorithms, and any software running on hardware that interacts with the physical world.</p>
+        <p class="example"><strong>e.g.</strong> The PLC program in a factory robot arm that reads joint angles and calculates motor commands.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="physical component machines sensors actuators">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">Physical</span>
+          <span class="term-name">Physical component</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">Any tangible element the process acts upon or receives measurements from. This includes machines, sensors, actuators, infrastructure, and human bodies — anything that exists in and interacts with the physical world.</p>
+        <p class="example"><strong>e.g.</strong> A temperature sensor, a hydraulic valve, a conveyor belt motor, or a patient's cardiovascular system.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="formally definable interface boundary">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">Interface</span>
+          <span class="term-name">Formally definable interface</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">A boundary between two components whose inputs, outputs, and behaviour can be precisely specified using mathematical or engineering notation. "Formally definable" means the interaction can be described unambiguously — not just described in natural language.</p>
+        <p class="example"><strong>e.g.</strong> An ADC (analog-to-digital converter) that maps a voltage range [0 V, 5 V] to integer values [0, 1023] with a defined sampling rate.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="computational state internal variables memory">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">State</span>
+          <span class="term-name">Computational state</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">The internal variables or memory of the digital component at a given moment in time. The computational state captures everything the system "knows" or "remembers" that influences future decisions — it is what distinguishes the current situation from any other.</p>
+        <p class="example"><strong>e.g.</strong> In a traffic controller: the current phase (green/yellow/red), the elapsed time in that phase, and the queue length estimates.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="discrete time steps sampling interval fixed">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">Timing</span>
+          <span class="term-name">Discrete time steps</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">Fixed intervals at which a digital system reads sensor inputs, updates its internal state, and issues control outputs — as opposed to operating continuously. The physical world evolves continuously, but the computational component processes it in distinct "ticks."</p>
+        <p class="example"><strong>e.g.</strong> A motor controller that samples encoder position every 1 ms and recomputes the drive signal at that same interval.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="finite state machine fsm logic rules automaton">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">FSM</span>
+          <span class="term-name">Finite-state machine</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">A computational model consisting of a finite number of defined states and explicit rules (transitions) specifying when and how the system moves between states in response to inputs. FSMs are a common way to model the control logic in cyber-physical processes.</p>
+        <p class="example"><strong>e.g.</strong> A washing machine controller with states: IDLE → FILL → WASH → RINSE → SPIN → DONE, each triggered by sensor readings or timers.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="feedback loop closed control sensor influence">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">Control</span>
+          <span class="term-name">Feedback loop</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">A mechanism in which the output or current state of a system is measured and fed back as input to the controller, which then adjusts future actions accordingly. Feedback loops allow a system to self-correct toward a desired target.</p>
+        <p class="example"><strong>e.g.</strong> A thermostat that reads room temperature, compares it to the setpoint, and switches heating on or off to close the gap.</p>
+      </div>
+    </div>
+
+    <div class="entry" data-terms="time series data signal temporal measurements">
+      <button class="trigger" onclick="toggleEntry(this)">
+        <div class="trigger-left">
+          <span class="term-tag">Data</span>
+          <span class="term-name">Time-series data</span>
+        </div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="body" hidden>
+        <p class="definition">A sequence of measurements or observations recorded at successive points in time, typically at uniform intervals. In the context of CPPs, time-series data is the natural representation of physical signals such as temperature, pressure, or velocity over time.</p>
+        <p class="example"><strong>e.g.</strong> Engine RPM logged every 10 ms during a test run, producing a trace that shows how speed evolved throughout the process.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="no-results" id="no-results">No matching terms found.</p>
+
+  <div class="divider"></div>
+
+  <p class="footer">Cyber-Physical Process Characteristics Survey · Glossary supplement</p>
+</div>
+
+<script>
+  function toggleEntry(btn) {
+    const body = btn.closest('.entry').querySelector('.body');
+    body.hidden = !body.hidden;
+  }
+
+  let allExpanded = false;
+  function toggleAll() {
+    allExpanded = !allExpanded;
+    document.querySelectorAll('.entry:not(.hidden) .body').forEach(b => b.hidden = !allExpanded);
+    document.querySelector('.expand-btn').textContent = allExpanded ? 'Collapse all' : 'Expand all';
+  }
+
+  function filterGlossary(query) {
+    const q = query.toLowerCase().trim();
+    let visibleCount = 0;
+    document.querySelectorAll('.entry').forEach(entry => {
+      const terms = entry.dataset.terms || '';
+      const name = entry.querySelector('.term-name').textContent.toLowerCase();
+      const def = entry.querySelector('.definition').textContent.toLowerCase();
+      const match = !q || terms.includes(q) || name.includes(q) || def.includes(q);
+      entry.classList.toggle('hidden', !match);
+      if (match) visibleCount++;
+    });
+    document.getElementById('no-results').style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+</script>
 </body>
 </html>
